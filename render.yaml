@@ -1,3 +1,9 @@
+envVarGroups:
+  - name: project-estimator-sso
+    envVars:
+      - key: PROJECT_ESTIMATOR_SSO_SECRET
+        generateValue: true
+
 services:
   - type: web
     name: anthony-project-estimator-demo
@@ -8,6 +14,7 @@ services:
     dockerContext: .
     healthCheckPath: /api/health
     envVars:
+      - fromGroup: project-estimator-sso
       - key: DATABASE_HOST
         fromDatabase:
           name: anthony-project-estimator-db

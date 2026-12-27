@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101a2d">
+    <meta name="referrer" content="no-referrer">
     <title>Project Estimator</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
@@ -19,36 +20,7 @@
     </header>
 
     <main class="page-shell">
-        <section id="login-view" class="login-layout">
-            <div class="intro">
-                <p class="eyebrow">GESTÃO DE PROJETOS</p>
-                <h1>Transforme planos em <span>projetos claros.</span></h1>
-                <p class="intro-copy">Acesse sua área de trabalho para acompanhar a disponibilidade da plataforma e gerenciar os usuários da equipe.</p>
-                <div class="intro-foot">
-                    <span class="intro-line"></span>
-                    <span>Acesso seguro à sua equipe</span>
-                </div>
-            </div>
-
-            <form id="login-form" class="panel login-panel">
-                <div class="panel-icon" aria-hidden="true">↗</div>
-                <p class="eyebrow">BEM-VINDO DE VOLTA</p>
-                <h2>Entrar na plataforma</h2>
-                <p class="panel-copy">Use seu usuário e sua senha para continuar.</p>
-
-                <label for="login-username">Usuário</label>
-                <input id="login-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="50" required>
-
-                <label for="login-password">Senha</label>
-                <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-
-                <p id="login-message" class="form-message" role="status" aria-live="polite"></p>
-                <button id="login-submit" class="button button-primary" type="submit">
-                    <span>Entrar</span><span aria-hidden="true">→</span>
-                </button>
-                <p class="security-note"><span aria-hidden="true">●</span> Conexão autenticada</p>
-            </form>
-        </section>
+        <p id="auth-status" class="panel-copy" role="status" aria-live="polite">Validando acesso seguro...</p>
 
         <section id="dashboard-view" class="dashboard" hidden>
             <div class="dashboard-heading">
@@ -93,41 +65,7 @@
                 </section>
             </div>
 
-            <section id="admin-panel" class="panel admin-panel" hidden>
-                <div class="section-heading admin-heading">
-                    <div>
-                        <p class="eyebrow">ADMINISTRAÇÃO</p>
-                        <h2>Criar usuário</h2>
-                        <p class="panel-copy">A nova conta poderá autenticar-se na plataforma com o perfil de usuário.</p>
-                    </div>
-                    <span class="admin-tag">ADMIN</span>
-                </div>
-                <form id="create-user-form" class="create-user-form">
-                    <div class="field">
-                        <label for="new-username">Nome de usuário</label>
-                        <input id="new-username" name="username" type="text" autocomplete="off" minlength="3" maxlength="50" pattern="[A-Za-z0-9._@-]+" aria-describedby="username-help" required>
-                        <small id="username-help">3 a 50 caracteres: letras, números, @, ponto, hífen ou sublinhado.</small>
-                    </div>
-                    <div class="field">
-                        <label for="new-password">Senha</label>
-                        <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required>
-                        <small>Use pelo menos 12 caracteres.</small>
-                    </div>
-                    <div class="field">
-                        <label for="confirm-password">Confirmar senha</label>
-                        <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="72" required>
-                        <small>Confirme a senha antes de criar a conta.</small>
-                    </div>
-                    <div class="form-actions">
-                        <p id="create-user-message" class="form-message" role="status" aria-live="polite"></p>
-                        <button id="create-user-submit" class="button button-primary" type="submit">
-                            <span>Criar usuário</span><span aria-hidden="true">+</span>
-                        </button>
-                    </div>
-                </form>
-            </section>
-
-            <p class="footnote">As estimativas e os projetos aparecerão aqui quando os recursos correspondentes estiverem disponíveis na API.</p>
+            <p class="footnote">O acesso é protegido pelo login GitHub autorizado no painel do site.</p>
         </section>
     </main>
 

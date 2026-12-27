@@ -1,25 +1,8 @@
-const loginView = document.getElementById("login-view");
+const portalUrl = "https://anthonyengsoft.com.br/login.php";
+const tokenStorageKey = "project-estimator-access-token";
 const dashboardView = document.getElementById("dashboard-view");
-const loginForm = document.getElementById("login-form");
-const loginMessage = document.getElementById("login-message");
-const createUserForm = document.getElementById("create-user-form");
-const createUserMessage = document.getElementById("create-user-message");
-const adminPanel = document.getElementById("admin-panel");
-let authorization = null;
-
-function basicAuthorization(username, password) {
-    const bytes = new TextEncoder().encode(`${username}:${password}`);
-    let binary = "";
-    for (const byte of bytes) {
-        binary += String.fromCharCode(byte);
-    }
-    return `Basic ${window.btoa(binary)}`;
-}
-
-function setMessage(element, message, isError = false) {
-    element.textContent = message;
-    element.classList.toggle("is-error", isError);
-}
+const authStatus = document.getElementById("auth-status");
+let accessToken = "";
 
 async function responseMessage(response, fallback) {
     try {
@@ -28,6 +11,21 @@ async function responseMessage(response, fallback) {
     } catch {
         return fallback;
     }
+}
+
+function returnToPortal() {
+    sessionStorage.removeItem(tokenStorageKey);
+    window.location.replace(portalUrl);
+}
+
+async function authenticatedFetch(url, options = {}) {
+    const headers = new Headers(options.headers || {});
+    headers.set("Authorization", `Bearer ${accessToken}`);
+    const response = await fetch(url, { ...options, headers, cache: "no-store" });
+    if (response.status === 401) {
+        returnToPortal();
+    }
+    return response;
 }
 
 async function refreshHealth() {
@@ -57,93 +55,60 @@ async function refreshHealth() {
 }
 
 function showDashboard(profile) {
-    loginView.hidden = true;
+    authStatus.hidden = true;
     dashboardView.hidden = false;
     document.getElementById("profile-username").textContent = profile.username;
     document.getElementById("account-name").textContent = profile.username;
     document.getElementById("account-avatar").textContent = profile.username.slice(0, 1).toUpperCase();
     document.getElementById("account-role").textContent = profile.role;
-    adminPanel.hidden = profile.role !== "ADMIN";
     document.getElementById("profile-caption").textContent = profile.role === "ADMIN"
         ? "Você tem acesso administrativo à plataforma."
         : "Sua sessão está autenticada.";
     refreshHealth();
 }
 
-loginForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const submit = document.getElementById("login-submit");
-    const username = loginForm.elements.username.value.trim();
-    const password = loginForm.elements.password.value;
-    const candidate = basicAuthorization(username, password);
-    submit.disabled = true;
-    setMessage(loginMessage, "Verificando acesso...");
-
-    try {
-        const response = await fetch("/api/me", {
-            headers: { Authorization: candidate },
+async function startSession() {
+    const ticket = new URLSearchParams(window.location.hash.slice(1)).get("ticket");
+    if (ticket) {
+        history.replaceState(null, "", "/");
+        const response = await fetch("/api/sso/exchange", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ticket }),
             cache: "no-store"
         });
         if (!response.ok) {
-            throw new Error(response.status === 401
-                ? "Usuário ou senha incorretos."
-                : await responseMessage(response, "Não foi possível entrar."));
+            throw new Error(await responseMessage(response, "O acesso expirou. Abra o Project Estimator pelo painel do site."));
         }
-        const profile = await response.json();
-        authorization = candidate;
-        loginForm.reset();
-        setMessage(loginMessage, "");
-        showDashboard(profile);
-    } catch (error) {
-        setMessage(loginMessage, error.message || "Não foi possível conectar à aplicação.", true);
-    } finally {
-        submit.disabled = false;
+        const body = await response.json();
+        accessToken = body.token;
+        sessionStorage.setItem(tokenStorageKey, accessToken);
+    } else {
+        accessToken = sessionStorage.getItem(tokenStorageKey) || "";
     }
-});
 
-createUserForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const submit = document.getElementById("create-user-submit");
-    const username = createUserForm.elements.username.value.trim();
-    const password = createUserForm.elements.password.value;
-    const confirmation = createUserForm.elements.confirmPassword.value;
-    if (password !== confirmation) {
-        setMessage(createUserMessage, "As senhas não conferem.", true);
+    if (!accessToken) {
+        returnToPortal();
         return;
     }
 
-    submit.disabled = true;
-    setMessage(createUserMessage, "Criando usuário...");
-    try {
-        const response = await fetch("/api/users", {
-            method: "POST",
-            headers: {
-                Authorization: authorization,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ username, password })
-        });
-        if (!response.ok) {
-            throw new Error(await responseMessage(response, "Não foi possível criar o usuário."));
-        }
-        createUserForm.reset();
-        setMessage(createUserMessage, `Usuário "${username}" criado com sucesso.`);
-    } catch (error) {
-        setMessage(createUserMessage, error.message || "Não foi possível conectar à aplicação.", true);
-    } finally {
-        submit.disabled = false;
+    const response = await authenticatedFetch("/api/me");
+    if (!response.ok) {
+        throw new Error(await responseMessage(response, "Não foi possível validar seu acesso."));
     }
-});
+    showDashboard(await response.json());
+}
 
 document.getElementById("refresh-health").addEventListener("click", refreshHealth);
 
 document.getElementById("logout-button").addEventListener("click", () => {
-    authorization = null;
-    dashboardView.hidden = true;
-    adminPanel.hidden = true;
-    loginView.hidden = false;
-    loginForm.reset();
-    createUserForm.reset();
-    setMessage(loginMessage, "");
-    setMessage(createUserMessage, "");
+    sessionStorage.removeItem(tokenStorageKey);
+    accessToken = "";
+    window.location.replace("https://anthonyengsoft.com.br/");
+});
+
+startSession().catch((error) => {
+    authStatus.textContent = error.message || "Não foi possível validar seu acesso.";
+    authStatus.classList.add("is-error");
+    sessionStorage.removeItem(tokenStorageKey);
 });
