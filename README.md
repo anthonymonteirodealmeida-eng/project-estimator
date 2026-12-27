@@ -14,6 +14,12 @@ The application listens on `http://localhost:8080`. The home page provides login
 
 After signing in, administrators can create users from the dashboard. Regular users can sign in and view their account and service status.
 
+## Temporary Render preview
+
+The `render.yaml` Blueprint provisions a free web service and PostgreSQL database for a temporary preview. In Render, create a new Blueprint from this repository and review the resources before applying it. The generated `ADMIN_PASSWORD` is stored as a Render secret; set or rotate it in the service's environment settings before signing in.
+
+This is not a production deployment: the free web service can sleep while idle, and the free PostgreSQL database expires after 30 days, after which its data is deleted. The application currently provides authentication, API health status, and administrator-managed users; project estimation features are not implemented yet.
+
 ## Create users
 
 Only the configured administrator can create accounts. Send an HTTP Basic authenticated request to `POST /api/users`:
